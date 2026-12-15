@@ -13,17 +13,24 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    env:
+      BASE_URL: http://localhost:5000
+
     steps:
+      # 1. Repository auschecken
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Docker Buildx einrichten
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # 3. Docker-Image bauen
       - name: Build Docker image
         run: |
           docker buildx build --load -t events-api:latest .
 
+      # 4. Docker-Container starten
       - name: Start Docker container
         run: |
           docker run -d \
@@ -31,20 +38,41 @@ jobs:
             -p 5000:5000 \
             events-api:latest
 
+      # 5. Health-Check durchführen
       - name: Health check
         run: |
-          echo "Waiting for API to start..."
-
           for i in {1..30}; do
             if curl --fail http://localhost:5000/api/health; then
-              echo "Health check successful!"
+              echo "API is healthy!"
               exit 0
             fi
-
-            echo "API not ready yet. Retrying..."
             sleep 2
           done
 
           echo "Health check failed!"
           docker logs events-api-container
           exit 1
+
+      # 6. Python einrichten
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 7. Abhängigkeiten installieren
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest requests
+
+      # 8. Pytest-Tests ausführen
+      - name: Run integration tests
+        run: |
+          python -m pytest -v
+
+      # 9. Container aufräumen
+      - name: Stop Docker container
+        if: always()
+        run: |
+          docker rm -f events-api-container || true
