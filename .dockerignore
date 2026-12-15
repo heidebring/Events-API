@@ -1,0 +1,42 @@
+# Virtuelle Python-Umgebungen
+venv/
+.venv/
+env/
+
+# Python-Caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Lokale Datenbanken
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite*
+
+# Git-Dateien
+.git/
+.gitignore
+
+# Tests und Testdaten
+tests/
+test/
+test_*.py
+conftest.py
+
+# Entwicklungsumgebung
+.vscode/
+.idea/
+
+# Betriebssystem-Dateien
+.DS_Store
+Thumbs.db
+
+# Umgebungsvariablen und Geheimnisse
+.env
+.env.*
+
+# Logs
+*.log
