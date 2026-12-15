@@ -76,3 +76,31 @@ jobs:
         if: always()
         run: |
           docker rm -f events-api-container || true
+
+  deploy:
+    name: Production Environment
+    needs: test
+
+    # Nur bei Push auf main ausführen
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    # Zugriff auf Environment-Secrets
+    environment: production
+
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      RENDER_BASE_URL: ${{ secrets.RENDER_BASE_URL }}
+
+    steps:
+    - name: Verify production secrets
+      run: |
+        test -n "$DOCKERHUB_USERNAME"
+        test -n "$DOCKERHUB_TOKEN"
+        test -n "$RENDER_DEPLOY_HOOK_URL"
+        test -n "$RENDER_BASE_URL"
+
+        echo "All production secrets are configured!"
